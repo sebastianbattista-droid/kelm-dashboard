@@ -214,28 +214,21 @@
   <!-- Dashboard -->
   <div id="dashboard-content" style="display:none">
 
-    <!-- Supplier Payments -->
+    <!-- Impultienda Earnings -->
 <div class="cogs-bar">
-  <span class="cogs-bar-label">Supplier Payment</span>
+  <span class="cogs-bar-label">Impultienda Earnings</span>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
     <div class="cogs-field">
       <label>Date</label>
-      <input type="date" id="payment-date" style="width:140px;" color-scheme="dark">
-    </div>
-    <div class="cogs-field">
-      <label>Store</label>
-      <select id="payment-store" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:12px;padding:5px 10px;border-radius:6px;outline:none;">
-        <option value="kelm">The Kelm</option>
-        <option value="nunni">Nunni</option>
-      </select>
+      <input type="date" id="impul-date" style="width:140px;" color-scheme="dark">
     </div>
     <div class="cogs-field">
       <label>Amount</label>
-      <input type="number" id="payment-amount" placeholder="0.00" step="0.01" min="0" style="width:100px;">
+      <input type="number" id="impul-amount" placeholder="0.00" step="0.01" min="0" style="width:100px;">
     </div>
-    <button class="btn" onclick="savePayment()">Save</button>
+    <button class="btn" onclick="saveImpulEarning()">Save</button>
   </div>
-  <div id="payment-feedback" style="font-family:var(--mono);font-size:11px;color:var(--green);display:none;">✓ Saved</div>
+  <div id="impul-feedback" style="font-family:var(--mono);font-size:11px;color:var(--green);display:none;">✓ Saved</div>
 </div>
 
     <div class="section-header">
@@ -382,38 +375,33 @@ function normalizeDate(val) {
   return d.toISOString().split('T')[0];
 }
 
-// ── PAYMENT BAR ──────────────────────────────────────────────
+// ── IMPULTIENDA EARNINGS BAR ──────────────────────────────────
 function renderPaymentBar() {
-  const paymentDate = document.getElementById('payment-date');
-  if (paymentDate && !paymentDate.value) {
-    paymentDate.value = fmtDate(new Date());
-  }
-  const paymentStore = document.getElementById('payment-store');
-  if (paymentStore && STORE !== 'both') {
-    paymentStore.value = STORE;
+  const impulDate = document.getElementById('impul-date');
+  if (impulDate && !impulDate.value) {
+    impulDate.value = fmtDate(new Date());
   }
 }
 
-async function savePayment() {
-  const date   = document.getElementById('payment-date').value;
-  const store  = document.getElementById('payment-store').value;
-  const amount = parseFloat(document.getElementById('payment-amount').value);
+async function saveImpulEarning() {
+  const date   = document.getElementById('impul-date').value;
+  const amount = parseFloat(document.getElementById('impul-amount').value);
   const url    = localStorage.getItem(KEY_URL);
 
-  if (!date || !store || !amount || amount <= 0) return;
+  if (!date || !amount || amount <= 0) return;
 
   try {
-    const params = `?action=savePayment&date=${date}&store=${store}&amount=${amount}`;
+    const params = `?action=saveImpulEarning&date=${date}&amount=${amount}`;
     await fetch(url + params);
 
-    const fb = document.getElementById('payment-feedback');
+    const fb = document.getElementById('impul-feedback');
     fb.style.display = 'inline';
     setTimeout(() => fb.style.display = 'none', 2000);
 
-    document.getElementById('payment-amount').value = '';
+    document.getElementById('impul-amount').value = '';
     await fetchData(url);
   } catch(e) {
-    console.error('Error saving payment:', e);
+    console.error('Error saving Impultienda earning:', e);
   }
 }
 
