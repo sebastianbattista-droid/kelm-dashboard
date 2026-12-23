@@ -328,7 +328,7 @@ async function fetchData(url) {
     const cacheBustedUrl = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
     const res  = await fetch(cacheBustedUrl, { cache: 'no-store' });
     const json = await res.json();
-    RAW = json;
+    RAW = mergeImpulEarnings(json);
     document.getElementById('last-sync').textContent = 'Last sync ' + timeAgo(json.lastSync);
     show('dashboard-content');
     renderDashboard();
@@ -337,6 +337,16 @@ async function fetchData(url) {
       `<div style="font-size:28px;opacity:.4">⚠️</div><p>Could not load data.<br>${e.message}</p>`;
     show('loading-state');
   }
+}
+
+// impultienda_earnings is always current; its copy in dashboard_data can lag until the next sync.
+function mergeImpulEarnings(json) {
+  if (!json.impultienda_earnings) return json;
+  const isImpulCopy = r => r.store === 'nunni' && r.category === 'otros' && +r.earnings > 0;
+  const impulRows = json.impultienda_earnings.map(e => ({
+    date: e.date, store: e.store, category: 'otros', spend: 0, earnings: +e.amount || 0, orders: 0
+  }));
+  return { ...json, dashboard: json.dashboard.filter(r => !isImpulCopy(r)).concat(impulRows) };
 }
 
 // ── RENDER ───────────────────────────────────────────────────
@@ -392,7 +402,11 @@ async function saveImpulEarning() {
 
   try {
     const params = `?action=saveImpulEarning&date=${date}&amount=${amount}`;
-    await fetch(url + params);
+    const res = await (await fetch(url + params)).json();
+    if (!res.ok) throw new Error('The server did not confirm the save');
+
+    const dateTo = document.getElementById('date-to');
+    if (date > dateTo.value) dateTo.value = date;
 
     const fb = document.getElementById('impul-feedback');
     fb.style.display = 'inline';
@@ -402,6 +416,7 @@ async function saveImpulEarning() {
     await fetchData(url);
   } catch(e) {
     console.error('Error saving Impultienda earning:', e);
+    alert('Could not save: ' + e.message);
   }
 }
 
