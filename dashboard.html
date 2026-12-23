@@ -344,7 +344,7 @@ function mergeImpulEarnings(json) {
   if (!json.impultienda_earnings) return json;
   const isImpulCopy = r => r.store === 'nunni' && r.category === 'otros' && +r.earnings > 0;
   const impulRows = json.impultienda_earnings.map(e => ({
-    date: e.date, store: e.store, category: 'otros', spend: 0, earnings: +e.amount || 0, orders: 0
+    date: e.date, store: e.store, category: 'always-on', spend: 0, earnings: +e.amount || 0, orders: 0
   }));
   return { ...json, dashboard: json.dashboard.filter(r => !isImpulCopy(r)).concat(impulRows) };
 }
